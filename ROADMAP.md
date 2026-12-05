@@ -6,7 +6,7 @@ Durée prévue : 4 semaines (du 19 octobre au 16 novembre 2026 environ).
 - [x] Choisir le titre et créer le repo public
 - [x] Choisir la source de données : STIB (GTFS + API temps réel, licence CC BY 4.0)
 - [x] Définir 3 à 4 questions d'analyse (voir README)
-- [ ] Installer PostgreSQL, Python, Git, Power BI Desktop (Windows)
+- [x] Installer PostgreSQL, Python, Git, Power BI Desktop (Windows)
 
 ## Phase 1 : Données et SQL (semaine 1)
 - [x] Schéma en étoile : table de faits + dimensions (date, station/ligne, ...)
