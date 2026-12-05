@@ -16,4 +16,5 @@ BEGIN;
 \i 02_staging.sql
 \i 03_dimensions.sql
 \i 04_facts.sql
+\i 07_analytics_views.sql
 COMMIT;

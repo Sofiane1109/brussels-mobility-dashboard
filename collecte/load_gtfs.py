@@ -152,7 +152,7 @@ def main() -> int:
         print("Transforming staging -> dwh")
         cur.execute(TRANSFORM_SQL.read_text(encoding="utf-8"))
 
-        for table in ("dim_line", "dim_stop", "fact_scheduled_service"):
+        for table in ("dim_line", "dim_stop", "fact_scheduled_service", "fact_planned_vehicles"):
             cur.execute(f"SELECT count(*) FROM dwh.{table}")
             print(f"  dwh.{table:<24} {cur.fetchone()[0]:>10,} rows")
 
