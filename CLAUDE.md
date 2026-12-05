@@ -50,7 +50,7 @@ STIB open data  →  Python collection  →  PostgreSQL (staging → dwh → ana
   `& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -p 5433 -U postgres -d brussels_mobility`
 - **Python 3.14**: `py` outside the venv. Venv: `.\.venv\Scripts\Activate.ps1`, then `python` and `pip` work.
 - **GTFS timetable**: downloaded manually from https://data.belgianmobility.io/en/data.html (the old direct URL returns a 404), unzipped into `data/`, then loaded with `python collecte/load_gtfs.py --file data`.
-- **Real-time API**: works without a key (100 requests per day). Collection every 15 minutes through the Windows Task Scheduler (`collecte/run_collect.bat`, task "STIB vehicle collection" registered with `collecte/register_task.ps1`, log in `logs/collect.log`). Registering the task needs the user to run the script themselves, as administrator.
+- **Real-time API**: works without a key (100 requests per day). Collection every 15 minutes through the Windows Task Scheduler (`collecte/run_collect.bat`, task "STIB vehicle collection" registered with `collecte/register_task.ps1`, log in `logs/collect.log`). The task runs only while the user is logged on (S4U "logged on or not" mode was refused with Access denied). Registering it needs the user to run the script themselves (no admin needed).
 
 ## Status (update this section when it changes)
 

@@ -3,13 +3,16 @@
 # Registers the Windows scheduled task "STIB vehicle collection",
 # which runs collecte\run_collect.bat every 15 minutes.
 #
-# Run ONCE, in PowerShell opened "as administrator", from the repo root:
+# Run ONCE, in a normal PowerShell (no administrator needed), from the repo root:
 #   powershell -ExecutionPolicy Bypass -File collecte\register_task.ps1
 #
-# The task runs in the background (no window), even when you are
-# logged off, as long as the computer is on and awake.
+# The task runs in the background (no window) while you are logged
+# on to Windows and the computer is awake.
 # Running the script again replaces the existing task.
 # =============================================================
+
+# Stop at the first error instead of printing a false success message
+$ErrorActionPreference = "Stop"
 
 $TaskName = "STIB vehicle collection"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -23,7 +26,8 @@ if (-not (Test-Path $BatFile)) {
 $now   = Get-Date
 $start = $now.Date.AddHours($now.Hour).AddMinutes(([math]::Floor($now.Minute / 15) + 1) * 15)
 
-$action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c `"$BatFile`"" -WorkingDirectory $RepoRoot
+# "conhost --headless" runs the batch file without opening a console window
+$action = New-ScheduledTaskAction -Execute "conhost.exe" -Argument "--headless cmd.exe /c `"$BatFile`"" -WorkingDirectory $RepoRoot
 
 # Repeat every 15 minutes, with no end date
 $trigger = New-ScheduledTaskTrigger -Once -At $start -RepetitionInterval (New-TimeSpan -Minutes 15)
@@ -35,8 +39,8 @@ $settings = New-ScheduledTaskSettingsSet `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 5) `
     -MultipleInstances IgnoreNew
 
-# S4U = "run whether the user is logged on or not", without storing a password
-$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U -RunLevel Limited
+# Interactive = runs only while you are logged on, needs no special rights
+$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 
 Register-ScheduledTask `
     -TaskName $TaskName `

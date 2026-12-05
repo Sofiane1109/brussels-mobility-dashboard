@@ -71,7 +71,7 @@ python collecte/collect_vehicles.py --loop     # one snapshot every 15 minutes
 
 On Windows, the collection can run in the background with the Task Scheduler.
 `collecte/run_collect.bat` takes one snapshot and appends the output to `logs/collect.log`.
-Register it once, every 15 minutes, from PowerShell opened as administrator:
+Register it once (every 15 minutes, while you are logged on), from a normal PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File collecte\register_task.ps1
