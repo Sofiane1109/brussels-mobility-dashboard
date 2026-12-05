@@ -120,8 +120,62 @@ INSERT INTO dwh.fact_scheduled_service
 SELECT date_key, hour_key, line_key, stop_key, direction_id, departures_count
 FROM tmp_fact;
 
-DROP TABLE tmp_service_dates, tmp_departures, tmp_fact;
+-- ---------- 6. Planned vehicles on the network ----------
+-- Each trip runs between its first and last departure (in seconds
+-- since the start of the service day).
+DROP TABLE IF EXISTS tmp_trip_span;
+CREATE TEMP TABLE tmp_trip_span AS
+SELECT
+    trim(t.route_id)   AS route_id,
+    trim(t.service_id) AS service_id,
+    min(sec.s)         AS start_s,
+    max(sec.s)         AS end_s
+FROM staging.gtfs_stop_times AS st
+JOIN staging.gtfs_trips      AS t ON trim(t.trip_id) = trim(st.trip_id)
+CROSS JOIN LATERAL (
+    SELECT split_part(trim(st.departure_time), ':', 1)::INTEGER * 3600
+         + split_part(trim(st.departure_time), ':', 2)::INTEGER * 60
+         + split_part(trim(st.departure_time), ':', 3)::INTEGER AS s
+) AS sec
+WHERE trim(st.departure_time) ~ '^\d{1,2}:\d{2}:\d{2}$'
+GROUP BY trim(st.trip_id), trim(t.route_id), trim(t.service_id);
+
+-- Count the trips running at HH:30 for every GTFS hour (0 to 30,
+-- night services go past midnight), per service pattern.
+DROP TABLE IF EXISTS tmp_planned;
+CREATE TEMP TABLE tmp_planned AS
+SELECT ts.route_id, ts.service_id, h AS gtfs_hour, count(*) AS vehicles
+FROM tmp_trip_span AS ts
+JOIN generate_series(0, 30) AS h
+  ON h * 3600 + 1800 BETWEEN ts.start_s AND ts.end_s
+GROUP BY 1, 2, 3;
+
+-- Expand to calendar dates. Hour 25 of a service day is 01h the
+-- next day, and adds up with hour 1 of that day's own service.
+DROP TABLE IF EXISTS tmp_planned_fact;
+CREATE TEMP TABLE tmp_planned_fact AS
+SELECT
+    d.date_key,
+    (p.gtfs_hour % 24)::SMALLINT AS hour_key,
+    l.line_key,
+    sum(p.vehicles)::INTEGER     AS planned_vehicles
+FROM tmp_planned       AS p
+JOIN tmp_service_dates AS sd ON sd.service_id = p.service_id
+JOIN dwh.dim_date      AS d  ON d.full_date = sd.full_date + (p.gtfs_hour / 24)
+JOIN dwh.dim_line      AS l  ON l.route_id = p.route_id
+GROUP BY 1, 2, 3;
+
+DELETE FROM dwh.fact_planned_vehicles
+WHERE date_key IN (SELECT DISTINCT date_key FROM tmp_planned_fact);
+
+INSERT INTO dwh.fact_planned_vehicles (date_key, hour_key, line_key, planned_vehicles)
+SELECT date_key, hour_key, line_key, planned_vehicles
+FROM tmp_planned_fact;
+
+DROP TABLE tmp_service_dates, tmp_departures, tmp_fact,
+           tmp_trip_span, tmp_planned, tmp_planned_fact;
 
 ANALYZE dwh.dim_line;
 ANALYZE dwh.dim_stop;
 ANALYZE dwh.fact_scheduled_service;
+ANALYZE dwh.fact_planned_vehicles;
