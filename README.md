@@ -6,11 +6,12 @@ End-to-end Brussels mobility analytics: Python data collection, PostgreSQL star 
 
 ## Goal
 
-Answer concrete questions about mobility in Brussels using open data:
+Answer concrete questions about the STIB public transport network using open data:
 
-1. _Question 1 (to define)_
-2. _Question 2 (to define)_
-3. _Question 3 (to define)_
+1. Which lines and stops offer the most service, and at what hours?
+2. How does the planned service change between weekdays, Saturdays and Sundays?
+3. How many vehicles are actually running per line compared with the timetable?
+4. How is service split between metro, tram and bus?
 
 ## Architecture
 
@@ -18,7 +19,7 @@ Answer concrete questions about mobility in Brussels using open data:
 Open data API  →  Python collection  →  PostgreSQL (staging → star schema)  →  Power BI report  →  Web dashboard
 ```
 
-_Architecture diagram to be added in `docs/`._
+Database design: see [docs/db-schema.md](docs/db-schema.md).
 
 ## Tech stack
 
@@ -39,16 +40,55 @@ docs/       Architecture diagram and documentation
 
 ## Getting started
 
-1. Clone the repo and copy `.env.example` to `.env`, then fill in your values.
-2. Create the database and run the scripts in `sql/`.
-3. Run the collection scripts in `collecte/`.
-4. Open the report in `powerbi/` and point it to your database.
+Requirements: PostgreSQL 15+, Python 3.10+.
 
-_Detailed instructions to be completed._
+```bash
+# 1. Configuration
+cp .env.example .env            # then fill in your PostgreSQL user and password
+
+# 2. Database structure
+createdb brussels_mobility
+cd sql && psql -d brussels_mobility -f 00_run_all.sql && cd ..
+
+# 3. Python dependencies
+python -m venv .venv
+source .venv/bin/activate       # Windows: .venv\Scripts\activate
+pip install -r collecte/requirements.txt
+
+# 4. Load the STIB timetable (staging + star schema)
+python collecte/load_gtfs.py --file data
+```
+
+Before step 4, download the STIB GTFS zip from the
+[Belgian Mobility Open Data Portal](https://data.belgianmobility.io/en/data.html) and unzip it into `data/`.
+`--file` also accepts the zip itself (`--file path/to/gtfs.zip`).
+
+```bash
+# 5. Collect real-time vehicle positions
+python collecte/collect_vehicles.py            # one snapshot
+python collecte/collect_vehicles.py --loop     # one snapshot every 15 minutes
+```
+
+On Windows, the collection can run in the background with the Task Scheduler.
+`collecte/run_collect.bat` takes one snapshot and appends the output to `logs/collect.log`.
+Register it once (every 15 minutes, while you are logged on), from a normal PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File collecte\register_task.ps1
+```
+
+96 calls per day stay under the 100 requests/day limit of the anonymous API.
+
+Then open the report in `powerbi/` and point it to your database.
 
 ## Data source and license
 
-_Source name, link and license of the open data used (to be completed)._
+Data from **STIB-MIVB Open Data** via the [Belgian Mobility Open Data Portal](https://data.belgianmobility.io/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+- GTFS static timetable (refreshed daily)
+- Real-time Vehicle Positions API
+
+Source: STIB-MIVB – Open Data – _date of dataset update_
 
 ## Live demo
 

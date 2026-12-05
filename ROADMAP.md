@@ -4,17 +4,18 @@ Durée prévue : 4 semaines (du 19 octobre au 16 novembre 2026 environ).
 
 ## Phase 0 : Cadrage (19 octobre)
 - [x] Choisir le titre et créer le repo public
-- [ ] Choisir la source de données (STIB, Villo!, qualité de l'air)
-- [ ] Définir 3 à 4 questions d'analyse
-- [ ] Installer PostgreSQL, Python, Git, Power BI Desktop (Windows)
+- [x] Choisir la source de données : STIB (GTFS + API temps réel, licence CC BY 4.0)
+- [x] Définir 3 à 4 questions d'analyse (voir README)
+- [x] Installer PostgreSQL, Python, Git, Power BI Desktop (Windows)
 
 ## Phase 1 : Données et SQL (semaine 1)
-- [ ] Script Python de collecte (appel API, nettoyage minimal)
-- [ ] Schéma en étoile : table de faits + dimensions (date, station/ligne, ...)
-- [ ] Scripts `CREATE TABLE` (clés primaires, clés étrangères, index)
-- [ ] Chargement : table de staging brute, puis transformation SQL vers les tables finales
-- [ ] Vues SQL d'analyse (agrégations, jointures, fenêtrage, CTE)
-- [ ] Automatisation de la collecte quotidienne
+- [x] Schéma en étoile : table de faits + dimensions (date, station/ligne, ...)
+- [x] Scripts `CREATE TABLE` (clés primaires, clés étrangères, index)
+- [x] Script Python de chargement du GTFS (horaires prévus)
+- [x] Chargement : table de staging brute, puis transformation SQL vers les tables finales
+- [x] Script Python de collecte de l'API temps réel (positions des véhicules)
+- [x] Vues SQL d'analyse (agrégations, jointures, fenêtrage, CTE)
+- [x] Automatisation de la collecte (toutes les 15 min, Planificateur de tâches Windows)
 
 **Livrable :** base propre, scripts SQL versionnés, schéma de la base.
 
