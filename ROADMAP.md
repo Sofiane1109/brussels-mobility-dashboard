@@ -15,7 +15,7 @@ Durée prévue : 4 semaines (du 19 octobre au 16 novembre 2026 environ).
 - [x] Chargement : table de staging brute, puis transformation SQL vers les tables finales
 - [x] Script Python de collecte de l'API temps réel (positions des véhicules)
 - [x] Vues SQL d'analyse (agrégations, jointures, fenêtrage, CTE)
-- [ ] Automatisation de la collecte quotidienne
+- [x] Automatisation de la collecte (toutes les 15 min, Planificateur de tâches Windows)
 
 **Livrable :** base propre, scripts SQL versionnés, schéma de la base.
 

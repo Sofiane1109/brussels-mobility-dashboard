@@ -50,14 +50,15 @@ STIB open data  →  Python collection  →  PostgreSQL (staging → dwh → ana
   `& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -p 5433 -U postgres -d brussels_mobility`
 - **Python 3.14**: `py` outside the venv. Venv: `.\.venv\Scripts\Activate.ps1`, then `python` and `pip` work.
 - **GTFS timetable**: downloaded manually from https://data.belgianmobility.io/en/data.html (the old direct URL returns a 404), unzipped into `data/`, then loaded with `python collecte/load_gtfs.py --file data`.
-- **Real-time API**: works without a key (100 requests per day). Collection every 15 minutes through the Windows Task Scheduler (`collecte/run_collect.bat`, task "STIB vehicle collection", log in `logs/collect.log`).
+- **Real-time API**: works without a key (100 requests per day). Collection every 15 minutes through the Windows Task Scheduler (`collecte/run_collect.bat`, task "STIB vehicle collection" registered with `collecte/register_task.ps1`, log in `logs/collect.log`). Registering the task needs the user to run the script themselves, as administrator.
 
 ## Status (update this section when it changes)
 
 Last checked: 2026-12-05.
 
 - Phase 0 and phase 1 (data and SQL) are done in the database: GTFS loaded (87 lines, 2,728 stops, ~1.85 M rows in `dwh.fact_scheduled_service`), `dwh.fact_planned_vehicles`, 4 views in the `analytics` schema (`v_planned_vs_actual`, `v_line_daily_service`, `v_hourly_profile`, `v_top_stops`).
-- Git, on 2026-12-05: the `fact_planned_vehicles` and analytics views work was still uncommitted on `feature/sql-views`; the collection automation (`collecte/run_collect.bat`, scheduled task) was not in the repo nor in the Task Scheduler; the phase 1 Pull Request `dev` → `main` had not been opened yet.
+- Git, on 2026-12-05: `feature/sql-views` and `docs/claude-md` merged into `dev`. Collection automation added on `feature/collect-automation`. The phase 1 Pull Request `dev` → `main` is not opened yet.
+- To fix: `GTFS_URL` in `.env.example` and `DEFAULT_GTFS_URL` in `collecte/load_gtfs.py` still point to the old URL (404).
 - **Known limitation**: actual vehicles are around 100 to 117 % of planned vehicles, because the API also sees vehicles waiting at the terminus or going back to the depot. Explain it on the methodology page.
 
 ## Next phases

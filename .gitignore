@@ -22,6 +22,10 @@ data/
 *.dump
 *.sql.gz
 
+# Logs (scheduled collection)
+logs/
+*.log
+
 # OS / editors
 .DS_Store
 Thumbs.db
