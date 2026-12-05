@@ -55,13 +55,13 @@ python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\activate
 pip install -r collecte/requirements.txt
 
-# 4. Load the STIB timetable (download + staging + star schema)
-python collecte/load_gtfs.py
+# 4. Load the STIB timetable (staging + star schema)
+python collecte/load_gtfs.py --file data
 ```
 
-If the download fails, download the GTFS zip manually from the
-[Belgian Mobility Open Data Portal](https://data.belgianmobility.io/en/data.html) and run
-`python collecte/load_gtfs.py --file path/to/gtfs.zip` (a folder with the unzipped files also works).
+Before step 4, download the STIB GTFS zip from the
+[Belgian Mobility Open Data Portal](https://data.belgianmobility.io/en/data.html) and unzip it into `data/`.
+`--file` also accepts the zip itself (`--file path/to/gtfs.zip`).
 
 ```bash
 # 5. Collect real-time vehicle positions

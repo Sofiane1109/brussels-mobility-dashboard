@@ -1,14 +1,19 @@
 """Load the STIB GTFS timetable into PostgreSQL.
 
 Steps:
-  1. Download the GTFS zip (or use a zip already on disk with --file).
+  1. Read the GTFS zip or folder given with --file
+     (or download it, if GTFS_URL is set in .env).
   2. Load each GTFS file into its staging table (staging.gtfs_*).
   3. Run sql/05_transform_gtfs.sql to fill the star schema (dwh.*).
 
+Download the GTFS manually from the Belgian Mobility Open Data Portal:
+    https://data.belgianmobility.io/en/data.html
+(the old direct download URL on opendatasoft.com returns a 404).
+
 Usage (from the repo root):
-    python collecte/load_gtfs.py                   # download, then load
-    python collecte/load_gtfs.py --file gtfs.zip   # use a zip you downloaded yourself
-    python collecte/load_gtfs.py --file data       # use a folder with the unzipped .txt files
+    python collecte/load_gtfs.py --file data       # folder with the unzipped .txt files
+    python collecte/load_gtfs.py --file gtfs.zip   # zip you downloaded yourself
+    python collecte/load_gtfs.py                   # download from GTFS_URL (.env), then load
 """
 
 import argparse
@@ -24,10 +29,7 @@ import requests
 
 from db import REPO_ROOT, get_connection
 
-DEFAULT_GTFS_URL = (
-    "https://stibmivb.opendatasoft.com/api/datasets/1.0/"
-    "gtfs-files-production/alternative_exports/gtfszip/"
-)
+PORTAL_URL = "https://data.belgianmobility.io/en/data.html"
 DATA_DIR = REPO_ROOT / "data"           # ignored by Git
 TRANSFORM_SQL = REPO_ROOT / "sql" / "05_transform_gtfs.sql"
 
@@ -132,7 +134,20 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    gtfs_path = args.file or download_gtfs(os.getenv("GTFS_URL", DEFAULT_GTFS_URL))
+    if args.file:
+        gtfs_path = args.file
+    else:
+        url = os.getenv("GTFS_URL", "").strip()
+        if not url:
+            print(
+                "No GTFS source given.\n"
+                f"Download the STIB GTFS from {PORTAL_URL}, unzip it into data/,\n"
+                "then run: python collecte/load_gtfs.py --file data\n"
+                "(or set GTFS_URL in .env to download it automatically)."
+            )
+            return 1
+        gtfs_path = download_gtfs(url)
+
     source = GtfsSource(gtfs_path)
     start = time.time()
 

@@ -57,8 +57,8 @@ STIB open data  →  Python collection  →  PostgreSQL (staging → dwh → ana
 Last checked: 2026-12-05.
 
 - Phase 0 and phase 1 (data and SQL) are done in the database: GTFS loaded (87 lines, 2,728 stops, ~1.85 M rows in `dwh.fact_scheduled_service`), `dwh.fact_planned_vehicles`, 4 views in the `analytics` schema (`v_planned_vs_actual`, `v_line_daily_service`, `v_hourly_profile`, `v_top_stops`).
-- Git, on 2026-12-05: `feature/sql-views` and `docs/claude-md` merged into `dev`. Collection automation added on `feature/collect-automation`. The phase 1 Pull Request `dev` → `main` is not opened yet.
-- To fix: `GTFS_URL` in `.env.example` and `DEFAULT_GTFS_URL` in `collecte/load_gtfs.py` still point to the old URL (404).
+- Collection automation is live since 2026-12-05 (first scheduled snapshot at 11:30). It only runs while the user is logged on to Windows.
+- Git, on 2026-12-05: `feature/sql-views`, `docs/claude-md`, `feature/collect-automation` and `fix/gtfs-url` merged into `dev`. The phase 1 Pull Request `dev` → `main` is not merged yet.
 - **Known limitation**: actual vehicles are around 100 to 117 % of planned vehicles, because the API also sees vehicles waiting at the terminus or going back to the depot. Explain it on the methodology page.
 
 ## Next phases
